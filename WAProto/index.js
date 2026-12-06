@@ -5,6 +5,43 @@ const $Reader = $protobuf.Reader, $Writer = $protobuf.Writer, $util = $protobuf.
 
 const $root = $protobuf.roots["default"] || ($protobuf.roots["default"] = {});
 
+function longToString(value, unsigned) {
+	if (typeof value === "string") {
+		return value;
+	}
+	if (typeof value === "number") {
+		return String(value);
+	}
+	if (!$util.Long) {
+		return String(value);
+	}
+	const normalized = $util.Long.fromValue(value);
+	const prepared = unsigned && normalized && typeof normalized.toUnsigned === "function"
+		? normalized.toUnsigned()
+		: normalized;
+	return prepared.toString();
+}
+
+function longToNumber(value, unsigned) {
+	if (typeof value === "number") {
+		return value;
+	}
+	if (typeof value === "string") {
+		const numeric = Number(value);
+		return numeric;
+	}
+	if (!$util.Long) {
+		return Number(value);
+	}
+	const normalized = $util.Long.fromValue(value);
+	const prepared = unsigned && normalized && typeof normalized.toUnsigned === "function"
+		? normalized.toUnsigned()
+		: typeof normalized.toSigned === "function"
+			? normalized.toSigned()
+			: normalized;
+	return prepared.toNumber();
+}
+
 export const proto = $root.proto = (() => {
 
     const proto = {};
@@ -132318,6 +132355,114 @@ export const proto = $root.proto = (() => {
         };
 
         return WebNotificationsInfo;
+    })();
+
+    // Sound Sticker protocol extension (WhatsApp Message field 134 / StickerMessage field 26).
+    // Kept as a small compatibility layer on top of the generated static module.
+    (() => {
+        const Message = proto.Message;
+        const StickerMessage = Message.StickerMessage;
+        const FutureProofMessage = Message.FutureProofMessage;
+        Message.prototype.audioStickerMessage = null;
+        StickerMessage.prototype.audioMessage = null;
+
+        const captureBytes = (reader, length) => {
+            if (reader instanceof $Reader) {
+                const end = length === undefined ? reader.len : reader.pos + length;
+                return reader.buf.subarray(reader.pos, end);
+            }
+            return reader;
+        };
+        const readExtension = (bytes, fieldNumber, decodeValue) => {
+            const scan = $Reader.create(bytes);
+            let value;
+            while (scan.pos < scan.len) {
+                const tag = scan.uint32();
+                if ((tag >>> 3) === fieldNumber) value = decodeValue(scan, tag & 7);
+                else scan.skipType(tag & 7);
+            }
+            return value;
+        };
+
+        const stickerEncode = StickerMessage.encode;
+        StickerMessage.encode = function encodeSoundSticker(message, writer) {
+            writer = stickerEncode.call(this, message, writer);
+            if (message.audioMessage != null)
+                Message.AudioMessage.encode(message.audioMessage, writer.uint32(210).fork()).ldelim();
+            return writer;
+        };
+        const stickerDecode = StickerMessage.decode;
+        StickerMessage.decode = function decodeSoundSticker(reader, length, error) {
+            const bytes = captureBytes(reader, length);
+            const message = stickerDecode.call(this, reader, length, error);
+            const audio = readExtension(bytes, 26, (scan) => Message.AudioMessage.decode(scan, scan.uint32()));
+            if (audio) message.audioMessage = audio;
+            return message;
+        };
+        const stickerVerify = StickerMessage.verify;
+        StickerMessage.verify = function verifySoundSticker(message) {
+            const error = stickerVerify.call(this, message);
+            if (error) return error;
+            if (message.audioMessage != null) {
+                const audioError = Message.AudioMessage.verify(message.audioMessage);
+                if (audioError) return "audioMessage." + audioError;
+            }
+            return null;
+        };
+        const stickerFromObject = StickerMessage.fromObject;
+        StickerMessage.fromObject = function fromObjectSoundSticker(object) {
+            const message = stickerFromObject.call(this, object);
+            if (object.audioMessage != null)
+                message.audioMessage = Message.AudioMessage.fromObject(object.audioMessage);
+            return message;
+        };
+        const stickerToObject = StickerMessage.toObject;
+        StickerMessage.toObject = function toObjectSoundSticker(message, options) {
+            const object = stickerToObject.call(this, message, options);
+            if (message.audioMessage != null)
+                object.audioMessage = Message.AudioMessage.toObject(message.audioMessage, options);
+            return object;
+        };
+
+        const messageEncode = Message.encode;
+        Message.encode = function encodeAudioSticker(message, writer) {
+            writer = messageEncode.call(this, message, writer);
+            if (message.audioStickerMessage != null)
+                FutureProofMessage.encode(message.audioStickerMessage, writer.uint32(1074).fork()).ldelim();
+            return writer;
+        };
+        const messageDecode = Message.decode;
+        Message.decode = function decodeAudioSticker(reader, length, error) {
+            const bytes = captureBytes(reader, length);
+            const message = messageDecode.call(this, reader, length, error);
+            const wrapped = readExtension(bytes, 134, (scan) => FutureProofMessage.decode(scan, scan.uint32()));
+            if (wrapped) message.audioStickerMessage = wrapped;
+            return message;
+        };
+        const messageVerify = Message.verify;
+        Message.verify = function verifyAudioSticker(message) {
+            const error = messageVerify.call(this, message);
+            if (error) return error;
+            if (message.audioStickerMessage != null) {
+                const wrappedError = FutureProofMessage.verify(message.audioStickerMessage);
+                if (wrappedError) return "audioStickerMessage." + wrappedError;
+            }
+            return null;
+        };
+        const messageFromObject = Message.fromObject;
+        Message.fromObject = function fromObjectAudioSticker(object) {
+            const message = messageFromObject.call(this, object);
+            if (object.audioStickerMessage != null)
+                message.audioStickerMessage = FutureProofMessage.fromObject(object.audioStickerMessage);
+            return message;
+        };
+        const messageToObject = Message.toObject;
+        Message.toObject = function toObjectAudioSticker(message, options) {
+            const object = messageToObject.call(this, message, options);
+            if (message.audioStickerMessage != null)
+                object.audioStickerMessage = FutureProofMessage.toObject(message.audioStickerMessage, options);
+            return object;
+        };
     })();
 
     return proto;

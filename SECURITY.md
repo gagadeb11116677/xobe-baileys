@@ -2,6 +2,21 @@
 
 ## Status audit
 
+### Audit rilis 1.1.7 (7 Des 2026)
+
+- Pemindaian rekursif pada source dan dokumentasi tidak menemukan identifier
+  channel hardcoded, helper, maupun opsi untuk pengikutan channel otomatis.
+- Pemeriksaan pola eksekusi dinamis menemukan satu `eval(code)` di
+  `lib/VoIP/worker-bootstrap.js`. Pemanggilan ini berada di shim `importScripts`
+  yang membaca berkas worker lokal melalui `fs.readFileSync`; bukan request
+  jaringan. Jangan pernah memasukkan path atau kode yang tidak tepercaya ke
+  shim tersebut. Tidak ditemukan `new Function(...)` pada source yang diperiksa.
+- API `newsletterFollow()` yang tersedia sebagai metode socket eksplisit bukan
+  auto-follow; metode tersebut hanya berjalan jika dipanggil oleh aplikasi.
+- Audit ini berbasis pencarian pola, bukan jaminan bebas malware atau audit
+  keamanan menyeluruh. Aset WASM/minified tetap perlu ditinjau terpisah; hasil grep bukan jaminan bebas malware.
+
+
 xobe-baileys adalah fork dari `ourin-baileys` 9.0.21. Yang sudah dicek dan
 dibersihkan: fitur auto-follow channel otomatis (lihat [NOTICE.md](./NOTICE.md)
 dan [CHANGELOG.md](./CHANGELOG.md)).

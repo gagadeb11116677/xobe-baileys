@@ -83,6 +83,8 @@ export declare const encryptedStream: (media: WAMediaUpload, mediaType: MediaTyp
 export type MediaDownloadOptions = {
     startByte?: number;
     endByte?: number;
+    /** For a Sound Sticker, choose the embedded OGG audio instead of the WebP sticker. */
+    mediaType?: 'sticker' | 'audio';
     options?: RequestInit;
 };
 export declare const getUrlFromDirectPath: (directPath: string) => string;

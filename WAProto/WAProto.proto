@@ -2272,6 +2272,7 @@ message Message {
     optional ProductMessage productMessage = 30;
     optional DeviceSentMessage deviceSentMessage = 31;
     optional MessageContextInfo messageContextInfo = 35;
+    optional FutureProofMessage audioStickerMessage = 134;
     optional ListMessage listMessage = 36;
     optional FutureProofMessage viewOnceMessage = 37;
     optional OrderMessage orderMessage = 38;
@@ -3808,6 +3809,7 @@ message Message {
         optional string accessibilityLabel = 22;
         optional int32 premium = 24;
         optional string emojis = 25;
+        optional Message.AudioMessage audioMessage = 26;
     }
     
     message StickerPackMessage {

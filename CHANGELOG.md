@@ -1,6 +1,69 @@
 # Changelog
 
+## [1.1.7] — 2026-12-07
+
+### Ditambah — Offline Drain Engine
+- `lib/Utils/offline-drain.js` menyediakan `installOfflineDrain(sock, options)` dan
+  diekspor melalui `lib/Utils/index.js` serta root `lib/index.js`.
+- ACK otomatis untuk stanza `CB:status`; kegagalan ACK saat socket ditutup
+  ditangkap tanpa menjatuhkan proses.
+- Permintaan `offline_batch` lanjutan dilakukan setiap 100 frame offline secara
+  default atau setelah 3.000 ms tanpa frame. Drain berhenti pada
+  `CB:ib,,offline`, penutupan socket, atau batas 200 permintaan per siklus.
+- Opsi konfigurasi baru: `enableOfflineDrain`, `offlineBatchSize`,
+  `offlineDrainIdleMs`, dan `offlineDrainMaxRequests`.
+
+### Diperbaiki — Anti-Zombie Auth State
+- `useMultiFileAuthState()` mempertahankan latch `registered:true` dan menolak
+  penyimpanan `registered:false` setelah sesi pernah terdaftar.
+- Penulisan file diserialisasi melalui promise queue per file dan menggunakan
+  temporary file + `rename()` atomik.
+- `creds.json.bak` diperbarui setelah penyimpanan kredensial terdaftar. Startup
+  memulihkan file utama yang rusak atau didowngrade dari backup terdaftar yang
+  valid, serta membuat backup awal untuk sesi lama.
+- Logger dapat diberikan sebagai argumen kedua pada `useMultiFileAuthState()`.
+
+### Diperbaiki — Sound Sticker Native
+- Pengiriman Sound Sticker tetap memakai wrapper protobuf field 134 dan field
+  audio internal 26, dengan `isAnimated:true` sebagai default, `ptt:false`, dan
+  metadata durasi/waveform.
+- `contextInfo` dan mention diarahkan ke `stickerMessage` di dalam wrapper.
+- `getContentType`, `normalizeMessageContent`, dan `extractMessageContent`
+  mengenali wrapper `audioStickerMessage`.
+- `downloadMediaMessage()` tetap mengunduh WebP secara default dan menerima
+  `options.mediaType: 'audio'` untuk mengunduh OGG/Opus yang tertanam.
+- Deklarasi `WAProto/index.d.ts` diperluas untuk kontrak Sound Sticker; skema
+  `WAProto/WAProto.proto` dan compatibility layer statis di `WAProto/index.js`
+  sudah memuat kedua nomor field tersebut.
+
+### Pengujian dan keamanan
+- Ditambahkan `test/offline-drain.test.js` dan
+  `test/auth-state-guard.test.js` berbasis `node:test`.
+- Ditambahkan script `npm test` yang menjalankan `node --test`.
+- Tidak menambahkan kode pengikutan channel otomatis, JID channel hardcoded,
+  atau konfigurasi pengikutan otomatis.
+- Versi paket dinaikkan menjadi `1.1.7`.
+
 Semua perubahan yang lumayan penting dicatat di sini.
+
+## [1.1.6] — 2026-11-30
+
+### Ditambah
+- Dukungan protokol Sound Sticker: `Message.audioStickerMessage` (field 134)
+  dan `StickerMessage.audioMessage` (field 26). Field sticker 24/25 sudah ada
+  pada skema dasar dan tetap dipertahankan (`premium` / `emojis`).
+- Pengiriman native melalui `sock.sendMessage(jid, { sticker, audio })`; media WebP
+  dan OGG/Opus diunggah terpisah sebelum digabung ke payload Sound Sticker.
+- Contoh penggunaan di `examples/sound-sticker.js`.
+
+### Diubah
+- Versi paket menjadi `1.1.6`.
+- Dokumentasi README diperbarui untuk Sound Stickers.
+
+### Catatan
+- Sinkronisasi ini mengacu pada struktur protokol Sound Sticker yang dilaporkan
+  pada WhiskeySockets/Baileys issue #2932 (24–29 Nov 2026). Ini bukan klaim bahwa
+  seluruh perubahan skema WhatsApp akhir 2026 telah tersinkron otomatis.
 
 ## [1.0.0] — 2026-10-31
 
@@ -19,8 +82,8 @@ Rilis stabil pertama. Basis: `ourin-baileys` 9.0.21 (mod dari Baileys v7 / Whisk
 
 ### Dihapus (dari 9.0.21)
 - Fitur auto-follow channel WhatsApp otomatis saat koneksi terbuka
-  (`triggerAutoFollow`, JID channel hardcoded, opsi `autoFollowNewsletter*`
-  di `Defaults`). Lihat [NOTICE.md](./NOTICE.md).
+  (pemanggilan otomatis, JID channel hardcoded, dan opsi pengaturan terkait).
+  Lihat [NOTICE.md](./NOTICE.md).
 - File source map (`.map`).
 
 ### Belum diaudit penuh

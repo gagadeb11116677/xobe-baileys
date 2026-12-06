@@ -4,3 +4,8 @@ node_modules/
 session/
 auth_info*/
 creds.json
+# Auth credentials and atomic-write recovery files
+**/creds.json
+**/creds.json.bak
+**/creds.json.tmp.*
+**/creds.json.bak.tmp.*

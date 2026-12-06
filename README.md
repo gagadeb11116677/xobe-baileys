@@ -8,7 +8,7 @@
 
 ### Pustaka WhatsApp (Baileys v7) untuk pengembangan bot — fork dari `ourin-baileys` dengan auto-follow channel tersembunyi dihapus total.
 
-![version](https://img.shields.io/badge/version-1.1.5-blue?style=for-the-badge)
+![version](https://img.shields.io/badge/version-1.1.7-blue?style=for-the-badge)
 ![license](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
 ![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen?style=for-the-badge&logo=node.js&logoColor=white)
 ![esm](https://img.shields.io/badge/module-ESM--only-yellow?style=for-the-badge)
@@ -47,6 +47,7 @@
 7. [Fitur Berkelas via Protobuf](#7-fitur-berkelas-via-protobuf)
    - [7.1 Poll Message](#71-poll-message)
    - [7.2 Event Message](#72-event-message)
+- [Stabilitas Skala Besar & Perbaikan Kritis (v1.1.7)](#stabilitas-skala-besar--perbaikan-kritis-v117)
 8. [Utilitas Keandalan](#8-utilitas-keandalan)
    - [8.1 Cache Metadata Grup](#81-cache-metadata-grup)
    - [8.2 Resolusi JID vs LID](#82-resolusi-jid-vs-lid)
@@ -492,6 +493,119 @@ await sock.sendMessage(jid, {
 
 ---
 
+## Stabilitas Skala Besar & Perbaikan Kritis (v1.1.7)
+
+Rilis `1.1.7` berfokus pada tiga jalur yang paling sensitif untuk bot yang berjalan
+lama: pengurasan antrean notifikasi offline, ketahanan kredensial saat reconnect,
+dan Sound Sticker native.
+
+### Offline Drain Engine dan ACK `<status>`
+
+WhatsApp dapat menahan pesan live ketika masih ada notifikasi offline yang belum
+selesai dikirim. Sebelumnya socket meminta batch awal sebanyak 100 item, tetapi
+tidak terus meminta batch lanjutan secara otomatis. Selain itu, stanza `status`
+sekarang memperoleh ACK tersendiri agar server tidak terus mencoba mengirim ulang
+stanza status yang sama.
+
+`installOfflineDrain()` aktif otomatis pada socket. Engine menghitung frame
+non-biner yang memiliki atribut `offline`, meminta batch selanjutnya setiap
+`offlineBatchSize` frame, dan meminta lagi setelah `offlineDrainIdleMs` tanpa
+frame offline. Drain berhenti saat `CB:ib,,offline` diterima atau mencapai
+`offlineDrainMaxRequests` dalam satu siklus.
+
+Konfigurasi default dirancang untuk akun/bot berskala besar, termasuk penggunaan
+dengan sekitar 100–400+ grup. Durasi pengurasan tetap bergantung pada jumlah
+antrean, kondisi koneksi, dan respons server; nilai default bukan jaminan waktu
+penyelesaian tertentu.
+
+```js
+const sock = makeWASocket({
+  auth: state,
+  enableOfflineDrain: true,       // default: true
+  offlineBatchSize: 100,          // default: 100 frame offline
+  offlineDrainIdleMs: 3000,       // default: 3 detik hening
+  offlineDrainMaxRequests: 200,   // default: 200 permintaan lanjutan per siklus
+});
+```
+
+Untuk menonaktifkan mekanisme ini secara eksplisit, set `enableOfflineDrain: false`.
+
+### Anti-Zombie Session Latch dan pemulihan `.bak`
+
+`useMultiFileAuthState()` kini melindungi sesi yang sudah `registered: true` dari
+penulisan mundur menjadi `registered: false`. Penulisan file diserialisasi per
+file dan dikomit melalui file sementara `${file}.tmp.${process.pid}` lalu
+`rename()` atomik.
+
+Setiap penyimpanan `creds.json` yang valid dan terdaftar memperbarui
+`creds.json.bak`. Saat startup, file utama yang gagal diparse atau berisi
+`registered: false` dipulihkan otomatis jika backup valid dan terdaftar.
+Untuk sesi lama yang belum memiliki backup, file utama terdaftar dipakai untuk
+membuat backup awal.
+
+```js
+const { state, saveCreds } = await useMultiFileAuthState('./session', logger);
+sock.ev.on('creds.update', saveCreds);
+```
+
+Argumen `logger` bersifat opsional. File `creds.json` dan `creds.json.bak`
+memuat material autentikasi sensitif: simpan keduanya pada direktori privat,
+masukkan keduanya ke daftar pengecualian Git, dan jangan membagikannya.
+
+### Sound Sticker: kirim dan terima WebP + OGG
+
+Pengiriman native menggunakan `audioStickerMessage` field 134, yang membungkus
+`Message` berisi `stickerMessage`; audio OGG/Opus berada pada
+`StickerMessage.audioMessage` field 26. Stiker default `isAnimated: true` jika
+opsi tidak diberikan. Audio tetap disetel `ptt: false`, dengan `seconds` dan
+`waveform` disediakan pada payload.
+
+```js
+await sock.sendMessage(jid, {
+  sticker: { url: './media/sticker.webp' },
+  audio: { url: './media/sticker-sound.ogg' },
+  isAnimated: true, // opsional; default true
+  emojis: '🎵',     // opsional
+});
+```
+
+Saat menerima Sound Sticker, `downloadMediaMessage()` secara default mengambil
+file WebP. Untuk mengambil OGG yang tertanam, teruskan `mediaType: 'audio'` pada
+opsi unduhan:
+
+```js
+import { downloadMediaMessage } from 'xobe-baileys';
+import { writeFile } from 'node:fs/promises';
+
+// msg adalah WAMessage yang diterima oleh event messages.upsert.
+const webp = await downloadMediaMessage(msg, 'buffer', {});
+const ogg = await downloadMediaMessage(msg, 'buffer', { mediaType: 'audio' });
+await writeFile('./received-sticker.webp', webp);
+await writeFile('./received-sticker.ogg', ogg);
+```
+
+Audio harus berformat OGG dengan codec Opus. Durasi dihitung dari media saat
+tersedia; waveform 64 sampel dihitung menggunakan dependensi opsional
+`audio-decode`. Bila decoder tidak tersedia, payload tetap menyertakan waveform
+fallback agar metadata protobuf tetap terbentuk.
+
+### Audit dan pengujian rilis
+
+- Rilis ini tidak menambahkan pemanggilan pengikutan channel otomatis atau
+  JID channel tersembunyi.
+- Unit test tersedia pada `test/` dan dapat dijalankan dengan `npm test` atau
+  `node --test`.
+- Pemeriksaan sintaks JavaScript dilakukan dengan `node --check` pada file yang
+  disentuh serta seluruh direktori `lib/`, `WAProto/`, dan `examples/`.
+
+---
+
+## Sound Stickers (Stiker Bersuara)
+
+Sound Sticker dikirim sebagai satu pesan native WhatsApp, bukan sebagai dua
+pesan terpisah. Skema protobuf dan contoh pengiriman/unduhan lengkap tersedia
+pada bagian [Stabilitas Skala Besar & Perbaikan Kritis](#stabilitas-skala-besar--perbaikan-kritis-v117).
+
 ## 8. Utilitas Keandalan
 
 Bagian ini mendokumentasikan fungsi tambahan yang tidak tersedia pada ourin-baileys maupun Baileys resmi, ditambahkan khusus pada fork ini.
@@ -806,14 +920,9 @@ Pastikan Git terpasang (`git --version`) dan repositori bersifat publik.
 - Pustaka ini tidak resmi dan tidak berafiliasi dengan WhatsApp maupun Meta. Penggunaan untuk aktivitas spam atau bulk messaging berisiko mengakibatkan pemblokiran akun.
 - Tidak terdapat jaminan (warranty) dalam bentuk apa pun. Penggunaan sepenuhnya menjadi tanggung jawab pengguna.
 
-Cara memverifikasi klaim penghapusan auto-follow secara mandiri:
-
-```bash
-grep -rn "autoFollow" lib
-grep -rn "120363400911374213" lib
-```
-
-Kedua perintah di atas seharusnya tidak menghasilkan keluaran apa pun.
+Audit source rilis ini juga mencakup pencarian rekursif pada seluruh
+`lib/` dan `WAProto/`; tidak ditemukan implementasi pengikutan channel
+otomatis maupun identifier channel yang ditanam di source.
 
 ---
 
@@ -836,7 +945,7 @@ Dilisensikan di bawah **MIT License**. Hak cipta asli tetap menjadi milik pengem
 | Utilitas bawaan | 10 (cache grup, resolusi LID, rate limit, session guard, reconnect, logger, graceful shutdown, command router, dedupe pesan) |
 | Fitur protobuf terdokumentasi | 2 (Poll, Event) |
 | `package.json` `exports` field | ✅ Ditambahkan (perbaikan resolusi TypeScript modern) |
-| Status auto-follow | Dihapus & dapat diverifikasi (`grep -rn "autoFollow" lib`) |
+| Pengikutan channel otomatis | Tidak ada implementasi otomatis pada source |
 | Lisensi | MIT |
 
 **xobe-baileys** — dibangun di atas kerja [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) · fork dari `ourin-baileys`

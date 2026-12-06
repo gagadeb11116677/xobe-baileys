@@ -1,7 +1,7 @@
 {
   "name": "xobe-baileys",
   "type": "module",
-  "version": "1.1.5",
+  "version": "1.1.7",
   "description": "xobe-baileys: fork Baileys v7 mod (interactive message, album, newsletter, VoIP) tanpa auto-follow channel",
   "license": "MIT",
   "main": "lib/index.js",
@@ -19,7 +19,8 @@
     "WAProto/**/*"
   ],
   "scripts": {
-    "build": "node -e \"const{execSync:e}=require('child_process');try{e('npx tsc -P tsconfig.build.json',{stdio:'inherit'})}catch(x){};e('npx tsc-esm-fix --tsconfig=tsconfig.build.json --ext=.js',{stdio:'inherit'})\""
+    "build": "node -e \"const{execSync:e}=require('child_process');try{e('npx tsc -P tsconfig.build.json',{stdio:'inherit'})}catch(x){};e('npx tsc-esm-fix --tsconfig=tsconfig.build.json --ext=.js',{stdio:'inherit'})\"",
+    "test": "node --test"
   },
   "keywords": [
     "automation",
