@@ -5,7 +5,7 @@ Baileys v7 (WhiskeySockets/Baileys). Semuanya berlisensi MIT.
 
 Perubahan dari ourin-baileys 9.0.21:
 - Dihapus: fitur auto-follow channel WhatsApp saat koneksi terbuka
-  (`triggerAutoFollow`, `runAutoFollow`, JID channel hardcoded, opsi `autoFollowNewsletter*`).
+  (pemanggilan otomatis, JID channel hardcoded, dan opsi pengaturan terkait).
 - Dihapus: file source map (`.map`).
 - Diganti: nama paket jadi `xobe-baileys`.
 

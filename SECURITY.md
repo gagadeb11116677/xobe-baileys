@@ -2,11 +2,10 @@
 
 ## Status audit
 
-### Audit rilis 1.1.6 (30 Nov 2026)
+### Audit rilis 1.1.7 (7 Des 2026)
 
-- Pemeriksaan `grep` untuk `autoFollow`, `triggerAutoFollow`, dan pola
-  `auto-follow newsletter` pada berkas JavaScript di `lib/`: tidak ditemukan
-  pemanggilan atau implementasi auto-follow otomatis.
+- Pemindaian rekursif pada source dan dokumentasi tidak menemukan identifier
+  channel hardcoded, helper, maupun opsi untuk pengikutan channel otomatis.
 - Pemeriksaan pola eksekusi dinamis menemukan satu `eval(code)` di
   `lib/VoIP/worker-bootstrap.js`. Pemanggilan ini berada di shim `importScripts`
   yang membaca berkas worker lokal melalui `fs.readFileSync`; bukan request

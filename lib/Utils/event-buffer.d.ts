@@ -9,6 +9,11 @@ import type { ILogger } from './logger.js';
  */
 type BaileysEventData = Partial<BaileysEventMap>;
 type BaileysBufferableEventEmitter = BaileysEventEmitter & {
+    on(event: 'buffer.started', listener: () => void): this;
+    on(event: 'buffer.flushed', listener: (detail: { reason: 'manual' | 'timeout' | 'server' | 'deferred'; bufferCount: number }) => void): this;
+    on(event: 'buffer.error', listener: (detail: { error: Error; reason: string; retained: true }) => void): this;
+    off(event: 'buffer.flushed', listener: (detail: { reason: 'manual' | 'timeout' | 'server' | 'deferred'; bufferCount: number }) => void): this;
+    off(event: 'buffer.error', listener: (detail: { error: Error; reason: string; retained: true }) => void): this;
     /** Use to process events in a batch */
     process(handler: (events: BaileysEventData) => void | Promise<void>): () => void;
     /**
@@ -21,7 +26,7 @@ type BaileysBufferableEventEmitter = BaileysEventEmitter & {
      * flushes all buffered events
      * @returns returns true if the flush actually happened, otherwise false
      */
-    flush(): boolean;
+    flush(reason?: 'manual' | 'timeout' | 'server' | 'deferred'): boolean;
     /** is there an ongoing buffer */
     isBuffering(): boolean;
 };
@@ -29,5 +34,5 @@ type BaileysBufferableEventEmitter = BaileysEventEmitter & {
  * The event buffer logically consolidates different events into a single event
  * making the data processing more efficient.
  */
-export declare const makeEventBuffer: (logger: ILogger) => BaileysBufferableEventEmitter;
+export declare const makeEventBuffer: (logger: ILogger, options?: { bufferTimeoutMs?: number }) => BaileysBufferableEventEmitter;
 export {};

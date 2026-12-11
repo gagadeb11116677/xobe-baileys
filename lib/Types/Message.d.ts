@@ -190,9 +190,15 @@ export type AnyMediaMessageContent = (
       /** Native WhatsApp sound sticker. Audio must be OGG/Opus. */
       sticker: WAMediaUpload;
       audio: WAMediaUpload;
+      /** Defaults to true for Sound Stickers. */
+      isAnimated?: boolean;
       /** Optional sticker emoji metadata. */
       emojis?: string;
-    } & WithDimensions)
+      /** Optional audio duration in seconds; calculated when omitted. */
+      seconds?: number;
+      /** Optional 64-sample audio waveform; generated when audio-decode is available. */
+      waveform?: Uint8Array;
+    } & WithDimensions & Mentionable & Contextable)
   | ({
       document: WAMediaUpload;
       mimetype: string;

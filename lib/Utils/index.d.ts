@@ -29,3 +29,7 @@ export * from "./session-guard.js";
 export * from "./graceful-shutdown.js";
 export * from "./command-router.js";
 export * from "./message-dedupe.js";
+export * from "./offline-flag.js";
+export * from "./offline-drain.js";
+export * from "./notification-processor.js";
+export * from "./sync-state.js";

@@ -110,6 +110,18 @@ export type SocketConfig = {
   generateHighQualityLinkPreview: boolean;
   /** Enable automatic session recreation for failed messages */
   enableAutoSessionRecreation: boolean;
+  /** Automatically drain queued offline notifications and ACK status stanzas. */
+  enableOfflineDrain?: boolean;
+  /** Number of offline nodes to receive before requesting the next batch. */
+  offlineBatchSize?: number;
+  /** Request another offline batch after this many milliseconds without a frame. */
+  offlineDrainIdleMs?: number;
+  /** Maximum follow-up offline batch requests per offline drain cycle. */
+  offlineDrainMaxRequests?: number;
+  /** Abort media and App State downloads after this many milliseconds (default 30000). */
+  mediaDownloadTimeoutMs: number;
+  /** Maximum time a message may hold its per-chat processing mutex (default 30000). */
+  messageMutexTimeoutMs?: number;
   /** Enable recent message caching for retry handling */
   enableRecentMessageCache: boolean;
   /**
