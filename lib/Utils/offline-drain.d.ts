@@ -6,16 +6,25 @@ export type OfflineDrainOptions = {
   logger?: ILogger;
   batchSize?: number;
   idleMs?: number;
+  emptyResponseTimeoutMs?: number;
   maxRequests?: number;
 };
 
 export type OfflineDrainSocket = {
   ws: EventEmitter;
   sendNode: (node: BinaryNode) => Promise<unknown>;
-  sendMessageAck: (node: BinaryNode) => Promise<void>;
 };
 
 export declare const installOfflineDrain: (
   sock: OfflineDrainSocket,
   options?: OfflineDrainOptions,
-) => { stop: () => void };
+) => {
+  stop: () => void;
+  getState: () => { draining: boolean; inFlight: boolean; framesInBatch: number; requests: number; stopped: boolean };
+};
+
+export declare const installStatusAck: (args: {
+  ws: EventEmitter;
+  sendMessageAck: (node: BinaryNode) => Promise<unknown>;
+  logger?: ILogger;
+}) => { stop: () => void };

@@ -1,8 +1,8 @@
 {
   "name": "xobe-baileys",
   "type": "module",
-  "version": "1.1.7",
-  "description": "xobe-baileys: fork Baileys v7 mod (interactive message, album, newsletter, VoIP) tanpa auto-follow channel",
+  "version": "1.1.8",
+  "description": "xobe-baileys: ESM-only Baileys v7 fork with server-sync, offline-drain, and session hardening",
   "license": "MIT",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

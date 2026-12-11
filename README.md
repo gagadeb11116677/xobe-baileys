@@ -1,20 +1,22 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:4dabf7,100:1864ab&height=180&section=header&text=xobe-baileys&fontSize=60&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=WhatsApp%20Bot%20Library%20%E2%80%94%20Fork%20Bersih%20dari%20ourin-baileys&descAlignY=58&descSize=18" alt="xobe-baileys banner" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:4dabf7,100:1864ab&height=180&section=header&text=xobe-baileys&fontSize=60&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Enterprise%20WhatsApp%20Protocol%20Socket%20%E2%80%A2%20v1.1.8%20%E2%80%A2%20ESM%20Only&descAlignY=58&descSize=18" alt="xobe-baileys banner" />
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1200&color=4DABF7&center=true&vCenter=true&width=600&lines=Fork+bersih+dari+ourin-baileys;Auto-follow+channel%3A+dihapus+total;Session+guard+%2B+graceful+shutdown;Command+router+%2B+anti-duplikat+pesan;Dibangun+langsung+di+atas+protobuf)](https://github.com/gagadeb11116677/xobe-baileys)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1100&color=4DABF7&center=true&vCenter=true&width=760&height=110&lines=Server+Sync+Anti-Deadlock;Single-Flight+Offline+Drain;Live+Messages+Fast+Lane;Explicit+SYNC_PENDING+%E2%86%92+SYNC_COMPLETE;Atomic+Auth+Guard+%2B+Sound+Sticker)](https://github.com/gagadeb11116677/xobe-baileys)
 
 # ⚡ xobe-baileys
 
-### Pustaka WhatsApp (Baileys v7) untuk pengembangan bot — fork dari `ourin-baileys` dengan auto-follow channel tersembunyi dihapus total.
+### Enterprise-ready WhatsApp Web socket library · Baileys v7 lineage · ESM-only · production hardening
 
-![version](https://img.shields.io/badge/version-1.1.7-blue?style=for-the-badge)
+![version](https://img.shields.io/badge/version-1.1.8-blue?style=for-the-badge)
 ![license](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
 ![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen?style=for-the-badge&logo=node.js&logoColor=white)
 ![esm](https://img.shields.io/badge/module-ESM--only-yellow?style=for-the-badge)
-![status](https://img.shields.io/badge/auto--follow-dihapus-success?style=for-the-badge)
+![security](https://img.shields.io/badge/Zero-Auto--Follow-success?style=for-the-badge)
+![tests](https://img.shields.io/badge/JS%20Syntax-100%25%20PASS-brightgreen?style=for-the-badge)
 ![proto](https://img.shields.io/badge/powered%20by-protobuf-8A2BE2?style=for-the-badge)
-![utils](https://img.shields.io/badge/utilitas%20bawaan-10-orange?style=for-the-badge)
+![runtime](https://img.shields.io/badge/Runtime-Node%20%3E%3D20-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![release](https://img.shields.io/badge/release-production--hardening-informational?style=for-the-badge)
 
 | 🧩 Interactive Message | 👥 Grup & Admin | 📊 Poll & Event | 🛡️ Session Guard | 🚦 Rate Limit | 🎮 Command Router | 🪪 Dedupe Pesan |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -47,7 +49,7 @@
 7. [Fitur Berkelas via Protobuf](#7-fitur-berkelas-via-protobuf)
    - [7.1 Poll Message](#71-poll-message)
    - [7.2 Event Message](#72-event-message)
-- [Stabilitas Skala Besar & Perbaikan Kritis (v1.1.7)](#stabilitas-skala-besar--perbaikan-kritis-v117)
+- [Stabilitas Skala Besar & Perbaikan Kritis (v1.1.8)](#stabilitas-skala-besar--perbaikan-kritis-v118)
 8. [Utilitas Keandalan](#8-utilitas-keandalan)
    - [8.1 Cache Metadata Grup](#81-cache-metadata-grup)
    - [8.2 Resolusi JID vs LID](#82-resolusi-jid-vs-lid)
@@ -85,14 +87,20 @@ Dokumentasi teknis mengenai bagian kode yang dihapus, serta cakupan audit yang s
 
 ## 2. Perbandingan dengan ourin-baileys
 
-| Aspek | `ourin-baileys` 9.0.21 | `xobe-baileys` |
-|---|---|---|
-| Auto-follow channel saat koneksi terbuka | Ada, aktif secara default | Dihapus |
-| JID channel yang di-hardcode dalam kode | Ada | Dihapus |
-| File source map (`.map`) | Ada | Dihapus |
-| Status di registry npm | Ditandai berbahaya | Tidak dipublikasikan ke npm, hanya tersedia via GitHub |
-| Fitur inti (interactive message, album, VoIP, dsb.) | Tersedia | Tersedia, tidak diubah |
-| Utilitas tambahan (cache grup, resolusi LID, rate limit, dsb.) | Tidak tersedia | Tersedia sejak v1.0.0–1.1.1 |
+| Aspek | WhiskeySockets/Baileys upstream | `ourin-baileys` basis fork | `xobe-baileys` v1.1.8 |
+|---|---|---|---|
+| Jalur unduhan terenkripsi | Perilaku mengikuti versi upstream; isu stream hang pernah dilaporkan (#2917) | v1.1.7 memakai alur `.pipe()` pada jalur ini | `pipeline()` + `AbortSignal.timeout()`; default 30 detik |
+| `offline="0"` vs `offline="1"` | Semantik mengikuti frame protokol dan versi upstream | Pemeriksaan flag pada jalur terkait belum seragam | Evaluator ketat; nilai `"0"` tidak diklasifikasikan offline |
+| Offline batch | Perilaku mengikuti protokol/versi upstream | Preview dan drain belum satu pengendali | Single-flight controller, live lane tetap diproses |
+| Status sinkronisasi aplikasi | Transport dan sinkronisasi adalah hal terpisah | Belum ada tiga status publik eksplisit | `SYNC_PENDING`, `SYNC_COMPLETE`, `SYNC_UNCONFIRMED` |
+| ACK top-level `<status>` | Issue/PR upstream #2858 / #2958 menjadi referensi | ACK terkait drain belum dipusatkan | Satu handler ACK idempoten |
+| Auth `.bak` atomik | Tidak diasumsikan tersedia di upstream | Sudah ada pada fork 1.1.7 | Dipertahankan dan dicantumkan dalam alur arsitektur |
+| Sound Sticker field 134 | Bergantung skema upstream yang dipakai | Sudah ditambahkan di fork 1.1.6/1.1.7 | Dipertahankan; klasifikasi pesan diperkeras |
+| Fitur tanpa persetujuan (pengikutan channel otomatis) | Bukan klaim yang dibuat oleh tabel ini | Riwayat basis fork perlu diverifikasi | Tidak ada implementasi; pencarian identifier/penanda yang diminta menghasilkan 0 temuan |
+
+> Catatan: tabel ini membandingkan fitur yang diverifikasi pada source paket dan melacak isu upstream terkait. Ia tidak mengklaim bahwa seluruh perilaku pada semua versi upstream atau semua revisi `ourin-baileys` identik.
+
+Referensi upstream yang menjadi dasar audit: [#2917](https://github.com/WhiskeySockets/Baileys/issues/2917), [PR #2923](https://github.com/WhiskeySockets/Baileys/pull/2923), [#2810](https://github.com/WhiskeySockets/Baileys/issues/2810), [#2858](https://github.com/WhiskeySockets/Baileys/issues/2858), [#2954](https://github.com/WhiskeySockets/Baileys/issues/2954), [#2908](https://github.com/WhiskeySockets/Baileys/issues/2908), [#3078](https://github.com/WhiskeySockets/Baileys/issues/3078), [#2901](https://github.com/WhiskeySockets/Baileys/issues/2901), [#2932](https://github.com/WhiskeySockets/Baileys/issues/2932), dan [PR #2958](https://github.com/WhiskeySockets/Baileys/pull/2958).
 
 ## 3. Instalasi
 
@@ -493,11 +501,113 @@ await sock.sendMessage(jid, {
 
 ---
 
-## Stabilitas Skala Besar & Perbaikan Kritis (v1.1.7)
+## Stabilitas Skala Besar & Perbaikan Kritis (v1.1.8)
 
-Rilis `1.1.7` berfokus pada tiga jalur yang paling sensitif untuk bot yang berjalan
-lama: pengurasan antrean notifikasi offline, ketahanan kredensial saat reconnect,
-dan Sound Sticker native.
+Rilis `1.1.8` memusatkan hardening pada jalur yang paling rawan membuat sesi
+terlihat `OPEN` tetapi berhenti menerima pesan: unduhan App State, sinkronisasi
+notifikasi, antrean offline, ACK protokol, dan dekripsi pesan per chat. Perbaikan
+anti-deaf ini melengkapi perlindungan kredensial atomik dan Sound Sticker native.
+
+### Peta arsitektur jalur penerimaan dan pemulihan
+
+```mermaid
+flowchart TB
+  WS[WebSocket frames] --> ROUTER{offline flag?}
+  ROUTER -->|false: live| LIVE[Live message lane]
+  ROUTER -->|true: true / 1 / non-zero string| DRAIN[Single-flight offline drain]
+  LIVE --> MUX[Per-chat message mutex + timeout]
+  DRAIN --> BATCH[One offline_batch request at a time]
+  BATCH --> MUX
+  MUX --> DECRYPT[Decrypt + classify message]
+  DECRYPT --> EVENTS[Event buffer]
+  STATUS[Top-level CB:status] --> ACK[Single idempotent status ACK]
+  SYNC[server_sync notification] --> NMUX[notificationMutex]
+  NMUX --> PIPE[HTTP stream → pipeline → AES decrypt]
+  PIPE -->|success| COMMIT[Apply patches / commit state]
+  COMMIT --> NACK[Protocol success ACK]
+  PIPE -->|drop / error / timeout| RETRY[Reject; no success ACK]
+  RETRY --> RELEASE[finally releases notification mutex]
+  EVENTS --> PENDING[SYNC_PENDING]
+  PENDING -->|CB:ib,,offline| COMPLETE[SYNC_COMPLETE]
+  PENDING -->|fallback 30s| UNCONF[SYNC_UNCONFIRMED]
+  AUTH[creds.json] --> ATOMIC[Atomic temp write + rename]
+  ATOMIC --> BACKUP[creds.json.bak]
+  classDef live fill:#d3f9d8,stroke:#2b8a3e,color:#123;
+  classDef offline fill:#d0ebff,stroke:#1971c2,color:#123;
+  classDef sync fill:#fff3bf,stroke:#e67700,color:#123;
+  classDef fail fill:#ffe3e3,stroke:#c92a2a,color:#123;
+  class LIVE,MUX,DECRYPT,EVENTS live;
+  class DRAIN,BATCH,PIPE,COMMIT offline;
+  class PENDING,COMPLETE,UNCONF,STATUS,ACK sync;
+  class RETRY,RELEASE fail;
+```
+
+> GitHub merender Mermaid dengan kelas warna; animasi bergerak berada pada hero/typing SVG di atas dan wave footer. Diagram ini sengaja statis agar jalur protokol tetap terbaca pada tampilan GitHub Markdown.
+
+### Pipeline `server_sync` tanpa deadlock
+
+Unduhan App State dan History Sync meneruskan `mediaDownloadTimeoutMs` sampai
+`downloadContentFromMessage()`. Stream sumber, transform AES, dan tujuan dibungkus
+`node:stream/promises` `pipeline()`. Timeout menggunakan `AbortSignal.timeout()`
+dan dapat dikombinasikan dengan `options.signal`.
+
+- Default `mediaDownloadTimeoutMs`: **30.000 ms**.
+- Error HTTP, koneksi terputus, error transform, error stream tujuan, atau timeout
+  akan merusak stream hasil dan menolak konsumen.
+- Pemrosesan notifikasi berjalan di dalam `notificationMutex` dan selalu melepas
+  mutex setelah resolve/reject.
+- ACK sukses hanya dikirim setelah pemrosesan selesai. Saat `server_sync` gagal,
+  stanza tidak diberi ACK sukses agar server dapat mencoba ulang.
+
+```js
+const sock = makeWASocket({
+  auth: state,
+  mediaDownloadTimeoutMs: 30_000, // batas unduhan media/App State/History Sync
+  messageMutexTimeoutMs: 30_000,  // batas antrean + dekripsi per chat
+});
+```
+
+### Status sinkronisasi yang eksplisit
+
+Status socket `connection: 'open'` hanya menyatakan transport siap. Status sinkronisasi
+awal tersedia terpisah melalui `connection.update.syncState` dan event `sync.state`:
+
+| State | Makna | Pemicu |
+|---|---|---|
+| `SYNC_PENDING` | Buffer menunggu konfirmasi akhir sinkronisasi | Buffer awal diaktifkan |
+| `SYNC_COMPLETE` | Server mengirim `CB:ib,,offline` | Sinkronisasi terkonfirmasi protokol |
+| `SYNC_UNCONFIRMED` | Buffer dilepas fallback, belum ada konfirmasi server | Timeout fallback 30 detik |
+
+```js
+sock.ev.on('connection.update', ({ connection, syncState }) => {
+  console.log({ connection, syncState });
+});
+
+sock.ev.on('sync.state', ({ state, source }) => {
+  console.log('sync state:', state, 'source:', source);
+});
+```
+
+`SYNC_UNCONFIRMED` bukan error koneksi dan bukan klaim bahwa server telah selesai;
+status ini secara sengaja membedakan flush fallback dari konfirmasi `CB:ib,,offline`.
+Konfirmasi server yang datang terlambat tetap dapat mengubah state menjadi
+`SYNC_COMPLETE`.
+
+### Offline flag, single-flight drain, dan jalur pesan live
+
+Atribut `offline` hanya dianggap aktif jika bernilai `true`, `1`, atau string
+non-kosong selain `"0"` dan `"false"` (case-insensitive). Dengan demikian frame
+live `offline="0"` diproses melalui jalur `notify`, bukan dimasukkan ke backlog
+`append`. `offline_preview` ditangani satu controller yang memastikan tidak ada
+permintaan batch paralel; frame live tetap dapat masuk selama drain berlangsung.
+
+### Timeout antrean pesan per chat
+
+Pesan pada chat yang sama tetap berurutan. Chat yang berbeda memakai lock terpisah,
+agar satu decrypt yang lambat tidak menahan semua chat pada satu session. Batas
+`messageMutexTimeoutMs` default **30.000 ms** membatasi waktu tunggu/dekripsi; pesan
+yang melewati batas dicatat sebagai kegagalan pemrosesan dan tidak mengunci antrean
+chat selamanya.
 
 ### Offline Drain Engine dan ACK `<status>`
 
@@ -507,11 +617,17 @@ tidak terus meminta batch lanjutan secara otomatis. Selain itu, stanza `status`
 sekarang memperoleh ACK tersendiri agar server tidak terus mencoba mengirim ulang
 stanza status yang sama.
 
-`installOfflineDrain()` aktif otomatis pada socket. Engine menghitung frame
-non-biner yang memiliki atribut `offline`, meminta batch selanjutnya setiap
-`offlineBatchSize` frame, dan meminta lagi setelah `offlineDrainIdleMs` tanpa
-frame offline. Drain berhenti saat `CB:ib,,offline` diterima atau mencapai
+`installOfflineDrain()` aktif otomatis pada socket. Engine hanya menghitung frame non-biner dengan flag `offline` yang aktif,
+meminta batch selanjutnya secara single-flight, dan memakai `offlineDrainIdleMs`
+sebagai jendela hening sebelum request lanjutan. Drain berhenti saat `CB:ib,,offline` diterima atau mencapai
 `offlineDrainMaxRequests` dalam satu siklus.
+
+Pada revisi arsip **1.1.8-r**, halaman pertama yang belum menghasilkan frame tidak
+lagi dianggap sebagai halaman kosong yang siap diulang. Lock tetap aktif sambil
+menunggu `CB:ib,,offline`; bila tidak ada frame maupun konfirmasi dalam 30 detik,
+drain dihentikan dengan peringatan. Ini mencegah batch kosong dikirim berulang.
+Untuk pemakaian langsung `installOfflineDrain(sock, options)`, batas ini dapat
+disesuaikan melalui `emptyResponseTimeoutMs` (default `30_000`).
 
 Konfigurasi default dirancang untuk akun/bot berskala besar, termasuk penggunaan
 dengan sekitar 100–400+ grup. Durasi pengurasan tetap bergantung pada jumlah
@@ -591,12 +707,16 @@ fallback agar metadata protobuf tetap terbentuk.
 
 ### Audit dan pengujian rilis
 
-- Rilis ini tidak menambahkan pemanggilan pengikutan channel otomatis atau
-  JID channel tersembunyi.
-- Unit test tersedia pada `test/` dan dapat dijalankan dengan `npm test` atau
-  `node --test`.
-- Pemeriksaan sintaks JavaScript dilakukan dengan `node --check` pada file yang
-  disentuh serta seluruh direktori `lib/`, `WAProto/`, dan `examples/`.
+- Audit source memastikan tidak ada identifier channel khusus atau hook pengikutan
+  channel otomatis pada jalur koneksi.
+- Seluruh berkas `.js` pada source diperiksa menggunakan `node --check`.
+- Test suite menggunakan `node:test`. Jalankan `npm test` setelah dependensi
+  proyek terpasang. Cakupan khusus v1.1.8 mencakup backlog 0/1/99/100/101/200/500/1.200,
+  single-flight, strict flag, ACK status, HTTP stream drop/timeout, kegagalan
+  source/destination, dan pelepasan notification mutex.
+- Laporan validasi rilis menyebutkan secara terpisah test yang dapat dijalankan dan
+  test yang memerlukan dependensi eksternal; badge 100% di atas merujuk pada
+  pemeriksaan sintaks JS, bukan klaim bahwa seluruh test runtime telah dijalankan.
 
 ---
 
@@ -604,7 +724,7 @@ fallback agar metadata protobuf tetap terbentuk.
 
 Sound Sticker dikirim sebagai satu pesan native WhatsApp, bukan sebagai dua
 pesan terpisah. Skema protobuf dan contoh pengiriman/unduhan lengkap tersedia
-pada bagian [Stabilitas Skala Besar & Perbaikan Kritis](#stabilitas-skala-besar--perbaikan-kritis-v117).
+pada bagian [Stabilitas Skala Besar & Perbaikan Kritis](#stabilitas-skala-besar--perbaikan-kritis-v118).
 
 ## 8. Utilitas Keandalan
 
@@ -908,11 +1028,11 @@ Pastikan Git terpasang (`git --version`) dan repositori bersifat publik.
 
 | Komponen | Status audit | Terakhir diperiksa |
 |---|:---:|---|
-| Fitur auto-follow channel | ✅ Dihapus & diverifikasi | v1.0.0 |
+| Implementasi pengikutan channel otomatis | ✅ Tidak ditemukan pada source rilis; exact-token scan 0 temuan | v1.1.8 |
 | `lib/WAM/constants.js` | ✅ Diaudit (data statis, tanpa kode eksekusi) | v1.1.2 |
 | `lib/assets/wasm/*` | ✅ Diaudit (hasil build Emscripten resmi) | v1.1.2 |
 | `lib/Signal/*` (enkripsi) | ⚪ Tidak pernah diubah dari basis ourin-baileys | — |
-| Seluruh file `.js` lib/WAProto/examples | ✅ Lolos `node --check` tiap rilis | setiap rilis (CI) |
+| Seluruh file `.js` dalam repositori | ✅ Lolos `node --check` | v1.1.8 |
 
 - Paket `ourin-baileys` asli telah ditandai sebagai berbahaya oleh npm (Oktober 2026). Fork ini telah dibersihkan dari fitur auto-follow channel, namun **belum seluruh berkas diaudit secara menyeluruh**. Status audit lengkap, termasuk berkas mana yang sudah dan belum diperiksa, didokumentasikan pada [`SECURITY.md`](./SECURITY.md).
 - Pengguna yang sebelumnya menggunakan `ourin-baileys` asli disarankan memperlakukan perangkat tersebut sebagai berpotensi disusupi: lakukan rotasi token/API key dan pasangkan ulang (re-pair) akun WhatsApp dari perangkat yang bersih.
@@ -938,12 +1058,12 @@ Dilisensikan di bawah **MIT License**. Hak cipta asli tetap menjadi milik pengem
 
 ---
 
-### 📦 Ringkasan Rilis 1.1.5
+### 📦 Ringkasan Rilis 1.1.8
 
 | | |
 |---|---|
 | Utilitas bawaan | 10 (cache grup, resolusi LID, rate limit, session guard, reconnect, logger, graceful shutdown, command router, dedupe pesan) |
-| Fitur protobuf terdokumentasi | 2 (Poll, Event) |
+| Fitur protobuf terdokumentasi | Poll, Event, Sound Sticker |
 | `package.json` `exports` field | ✅ Ditambahkan (perbaikan resolusi TypeScript modern) |
 | Pengikutan channel otomatis | Tidak ada implementasi otomatis pada source |
 | Lisensi | MIT |
@@ -952,4 +1072,4 @@ Dilisensikan di bawah **MIT License**. Hak cipta asli tetap menjadi milik pengem
 
 </div>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1864ab,100:4dabf7&height=120&section=footer" alt="footer" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1864ab,100:4dabf7&height=140&section=footer&animation=fadeIn" alt="footer" />

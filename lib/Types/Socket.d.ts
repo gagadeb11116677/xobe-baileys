@@ -118,6 +118,10 @@ export type SocketConfig = {
   offlineDrainIdleMs?: number;
   /** Maximum follow-up offline batch requests per offline drain cycle. */
   offlineDrainMaxRequests?: number;
+  /** Abort media and App State downloads after this many milliseconds (default 30000). */
+  mediaDownloadTimeoutMs: number;
+  /** Maximum time a message may hold its per-chat processing mutex (default 30000). */
+  messageMutexTimeoutMs?: number;
   /** Enable recent message caching for retry handling */
   enableRecentMessageCache: boolean;
   /**

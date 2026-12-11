@@ -1,5 +1,69 @@
 # Changelog
 
+## [1.1.8] — 2026-12-11
+
+### Kritis — server_sync dan unduhan media
+- Jalur unduhan media terenkripsi dipindahkan ke `node:stream/promises` `pipeline()`;
+  kegagalan source, transform, destination, koneksi HTTP terputus, dan timeout
+  diteruskan sebagai error stream.
+- Ditambahkan `mediaDownloadTimeoutMs` dengan default `30_000` dan propagasi opsi
+  melalui App State snapshot/patch serta History Sync.
+- `server_sync` dan notifikasi diproses melalui helper mutex yang ACK sukses hanya
+  setelah pemrosesan resolve. Kegagalan dibiarkan tidak ter-ACK agar protokol dapat
+  melakukan retry, sementara mutex selalu dilepas.
+
+### Kritis — offline drain dan status sync
+- Ditambahkan `isOfflineFlag()` dengan semantik ketat; `offline="0"` dan
+  `offline="false"` tidak masuk klasifikasi offline.
+- Offline preview dan seluruh request batch dikoordinasikan oleh satu controller
+  single-flight dengan penghitungan frame offline saja; jalur live tidak menunggu
+  drain backlog.
+- Status sinkronisasi dipisahkan dari transport OPEN melalui
+  `SYNC_PENDING`, `SYNC_COMPLETE`, dan `SYNC_UNCONFIRMED`, tersedia pada event
+  `sync.state` dan `connection.update.syncState`.
+- Event buffer melakukan flush idempoten, melanjutkan pengiriman ke listener lain
+  saat salah satu listener gagal, dan mempertahankan snapshot apabila konsolidasi
+  internal gagal.
+- ACK top-level `CB:status` dipusatkan pada satu handler idempoten dengan guard
+  terhadap burst/duplikasi stanza dan error saat socket tutup.
+
+### Kritis — perlindungan sesi pesan
+- Mutex pesan diubah menjadi FIFO per chat dengan timeout antrean dan batas waktu
+  dekripsi agar satu chat tidak menahan semua chat pada socket multi-session.
+- `isRealMessage()` mempertahankan pengenalan wrapper `audioStickerMessage`
+  field 134. Definisi protobuf Sound Sticker field 134/26 yang telah ada sejak
+  1.1.6 tetap dipertahankan.
+- Pemeriksaan pemetaan LID pada jalur pengiriman disesuaikan agar sesi yang valid
+  tidak dipaksa dibuat ulang pada setiap USync yang tidak mengubah pemetaan.
+
+### Dokumentasi dan audit
+- README diperbarui dengan hero/typing SVG, badge rilis, diagram Mermaid alur data,
+  perbandingan basis fork/upstream, dokumentasi status sync dan timeout unduhan,
+  serta contoh Sound Sticker.
+- Versi paket dinaikkan menjadi `1.1.8`; persyaratan runtime tetap Node.js `>=20`
+  dan modul tetap ESM-only.
+- Tidak ada implementasi otomatisasi pengikutan channel atau identifier channel
+  tertanam pada source rilis.
+- Ditambahkan suite `node:test` untuk stream drop/timeout, offline drain,
+  status ACK, event-buffer sync, mutex per-chat, dan Sound Sticker.
+- Di lingkungan build ini, seluruh pemeriksaan sintaks JavaScript dan 32 test case
+  pada suite yang dapat dijalankan tanpa dependensi yang hilang berhasil. Suite event-buffer membutuhkan dependensi
+  proyek yang tidak tersedia lokal; pemasangan dependensi terhalang DNS registry.
+  Karena itu seluruh runtime suite belum dapat dinyatakan 100% lulus di lingkungan
+  build ini.
+
+### Revisi arsip 1.1.8-r — Offline drain empty-batch hotfix
+- Memperbaiki kasus backlog kosong (`0`) yang sebelumnya dapat melepas lock
+  `inFlight` setelah jendela idle lalu mengirim permintaan `offline_batch` kedua
+  tanpa konfirmasi penyelesaian dari server.
+- Saat belum ada frame offline, single-flight kini dipertahankan sampai
+  `CB:ib,,offline` diterima atau `emptyResponseTimeoutMs` (default 30.000 ms)
+  habis. Timeout tanpa frame menghentikan drain dengan peringatan, bukan
+  mengirim batch kosong duplikat.
+- Menambahkan `emptyResponseTimeoutMs` ke tipe `OfflineDrainOptions` dan
+  memperbarui dokumentasi opsi.
+- Validasi hotfix: `node --test test/offline-drain.test.js` — **13/13 PASS**.
+
 ## [1.1.7] — 2026-12-07
 
 ### Ditambah — Offline Drain Engine

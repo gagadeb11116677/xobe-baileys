@@ -11,6 +11,7 @@ export declare enum SyncState {
     Online = 3
 }
 export type WAConnectionState = 'open' | 'connecting' | 'close';
+export type WASyncState = 'SYNC_PENDING' | 'SYNC_COMPLETE' | 'SYNC_UNCONFIRMED';
 export type ConnectionState = {
     /** connection is now open, connecting or closed */
     connection: WAConnectionState;
@@ -25,6 +26,8 @@ export type ConnectionState = {
     qr?: string;
     /** has the device received all pending notifications while it was offline */
     receivedPendingNotifications?: boolean;
+    /** Initial offline notification sync status; OPEN alone does not imply sync completion. */
+    syncState?: WASyncState;
     /** legacy connection options */
     legacy?: {
         phoneConnected: boolean;

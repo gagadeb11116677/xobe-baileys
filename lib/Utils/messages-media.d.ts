@@ -86,6 +86,8 @@ export type MediaDownloadOptions = {
     /** For a Sound Sticker, choose the embedded OGG audio instead of the WebP sticker. */
     mediaType?: 'sticker' | 'audio';
     options?: RequestInit;
+  /** Abort encrypted downloads after this many milliseconds (default 30000). */
+  mediaDownloadTimeoutMs?: number;
 };
 export declare const getUrlFromDirectPath: (directPath: string) => string;
 export declare const downloadContentFromMessage: ({ mediaKey, directPath, url }: DownloadableMessage, type: MediaType, opts?: MediaDownloadOptions) => Promise<any>;
@@ -93,7 +95,7 @@ export declare const downloadContentFromMessage: ({ mediaKey, directPath, url }:
  * Decrypts and downloads an AES256-CBC encrypted file given the keys.
  * Assumes the SHA256 of the plaintext is appended to the end of the ciphertext
  * */
-export declare const downloadEncryptedContent: (downloadUrl: string, { cipherKey, iv }: MediaDecryptionKeyInfo, { startByte, endByte, options }?: MediaDownloadOptions) => Promise<any>;
+export declare const downloadEncryptedContent: (downloadUrl: string, { cipherKey, iv }: MediaDecryptionKeyInfo, { startByte, endByte, options, mediaDownloadTimeoutMs }?: MediaDownloadOptions) => Promise<any>;
 export declare function extensionForMediaMessage(message: WAMessageContent): string;
 type MediaUploadResult = {
     url?: string;
